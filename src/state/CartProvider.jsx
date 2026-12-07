@@ -50,6 +50,21 @@ const cartReducer = (state, action) => {
       }
       return updatedState
     
+    case UPDATE_ITEM_QUANTITY: {
+      const { id, quantity } = payload
+      const item = state.itemsById[id]
+      if (!item || !Number.isInteger(quantity) || quantity < 1) return state
+
+      return {
+        ...state,
+        itemsById: {
+          ...state.itemsById,
+          [id]: { ...item, quantity },
+        },
+      }
+    }
+    case 'CLEAR_CART':
+      return initialState
     default:
       return state
   }
@@ -70,13 +85,13 @@ const CartProvider = ({ children }) => {
   }
 
   // todo Update the quantity of an item in the cart
-  const updateItemQuantity = (productId, quantity) => {
-    // todo
+  const updateItemQuantity = (id, quantity) => {
+    dispatch({ type: UPDATE_ITEM_QUANTITY, payload: { id, quantity } })
   }
 
   // todo Get the total price of all items in the cart
   const getCartTotal = () => {
-    // todo
+    return getCartItems().reduce((total, item) => total + item.price * item.quantity, 0)
   }
 
   const getCartItems = () => {
@@ -91,6 +106,7 @@ const CartProvider = ({ children }) => {
         updateItemQuantity,
         removeFromCart,
         getCartTotal,
+        clearCart: () => dispatch({ type: 'CLEAR_CART' }),
       }}
     >
       {children}
